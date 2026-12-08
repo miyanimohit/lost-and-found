@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus Lost &amp; Found</title>
+<meta name="claude:search" content="A campus lost and found board. Students can post a request for an item they lost, or report an item they found with a photo, location and their contact number so the owner can call them. Browse, search and filter listings, and mark items as returned. Looks like a clean card-based classifieds board.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#e2ded3;--acc:#1d4ed8;--accink:#fff;--found:#047857;--foundbg:#d9f4e8;--lost:#b45309;--lostbg:#fdecc8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161f;--card:#1b2130;--ink:#eef1f7;--mut:#9aa4b8;--line:#2c3447;--acc:#7aa2ff;--accink:#0b1020;--found:#5eead4;--foundbg:#0f3a35;--lost:#fcd34d;--lostbg:#44330c}}
+:root[data-theme="dark"]{--bg:#12161f;--card:#1b2130;--ink:#eef1f7;--mut:#9aa4b8;--line:#2c3447;--acc:#7aa2ff;--accink:#0b1020;--found:#5eead4;--foundbg:#0f3a35;--lost:#fcd34d;--lostbg:#44330c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{padding:8px 0 4px}h1{font-size:1.6rem;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+nav{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+nav button{flex:1;min-width:110px;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.bar input{flex:2;min-width:160px}.bar select{flex:1;min-width:110px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.btn{background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+.btn.sm{width:auto;margin:0;padding:8px 12px;font-size:.9rem}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:170px;object-fit:cover;background:var(--line)}
+.ph{height:80px;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--line)}
+.body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tag{align-self:flex-start;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px}
+.tag.found{background:var(--foundbg);color:var(--found)}.tag.lost{background:var(--lostbg);color:var(--lost)}
+.card h3{margin:0;font-size:1.05rem}.meta{color:var(--mut);font-size:.88rem}
+.contact{margin-top:auto;padding-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.contact a{color:var(--accink);background:var(--acc);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:10px}
+.done{opacity:.55}.note{color:var(--mut);font-size:.88rem;margin-top:8px}.empty{text-align:center;color:var(--mut);padding:30px 0}
+#prev{max-width:100%;max-height:180px;border-radius:10px;margin-top:8px;display:none}
+.hide{display:none}.banner{background:var(--lostbg);color:var(--lost);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🎒 Campus Lost &amp; Found</h1><p>Lost something on campus? Found something? Post it here so it gets back to its owner.</p></header>
+<nav>
+<button data-v="browse" class="on">Browse</button>
+<button data-v="lost">I lost an item</button>
+<button data-v="found">I found an item</button>
+</nav>
+<div id="banner" class="banner hide"></div>
+
+<section id="v-browse">
+<div class="bar"><input id="q" type="search" placeholder="Search items, places…"><select id="ft"><option value="all">All posts</option><option value="found">Found items</option><option value="lost">Lost requests</option></select><select id="cf"><option value="all">All categories</option></select></div>
+<div id="list" class="grid"></div>
+<div id="empty" class="empty hide">No posts yet. Be the first to add one.</div>
+</section>
+
+<section id="v-lost" class="hide"><form id="fl" class="panel" autocomplete="off">
+<h2 style="margin:0">Request: I lost an item</h2>
+<label>Item name *</label><input name="title" required maxlength="80" placeholder="e.g. Black wallet">
+<div class="row2"><div><label>Category *</label><select name="cat" class="catsel"></select></div><div><label>Date lost *</label><input name="date" type="date" required></div></div>
+<label>Where did you lose it? *</label><input name="place" required maxlength="80" placeholder="e.g. Library, 2nd floor">
+<label>Description</label><textarea name="desc" rows="3" maxlength="400" placeholder="Colour, brand, marks, what was inside…"></textarea>
+<div class="row2"><div><label>Your name *</label><input name="who" required maxlength="50"></div><div><label>Your contact number *</label><input name="phone" type="tel" required maxlength="20" placeholder="+91 98765 43210"></div></div>
+<button class="btn" type="submit">Post lost request</button></form></section>
+
+<section id="v-found" class="hide"><form id="ff" class="panel" autocomplete="off">
+<h2 style="margin:0">Report: I found an item</h2>
+<label>Photo of the item</label><input name="photo" id="photo" type="file" accept="image/*"><img id="prev" alt="Preview of the chosen photo">
+<label>Item name *</label><input name="title" required maxlength="80" placeholder="e.g. Blue water bottle">
+<div class="row2"><div><label>Category *</label><select name="cat" class="catsel"></select></div><div><label>Date found *</label><input name="date" type="date" required></div></div>
+<label>Where did you find it? *</label><input name="place" required maxlength="80" placeholder="e.g. Canteen, near gate 2">
+<label>Description</label><textarea name="desc" rows="3" maxlength="400" placeholder="Colour, brand, marks. Keep one detail back to verify the real owner."></textarea>
+<div class="row2"><div><label>Your name *</label><input name="who" required maxlength="50"></div><div><label>Your contact number *</label><input name="phone" type="tel" required maxlength="20" placeholder="+91 98765 43210"></div></div>
+<p class="note">Your name and number are shown publicly so the owner can contact you.</p>
+<button class="btn" type="submit">Post found item</button></form></section>
+</div>
+
+<script>
+const CATS=["Phone / electronics","Wallet / cards / ID","Keys","Bag / books","Clothing","Bottle / lunch box","Other"];
+const $=s=>document.querySelector(s);
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){if(x==="class")e.className=a[x];else if(x==="href"||x==="src")e.setAttribute(x,a[x]);else e[x]=a[x]}k.flat().forEach(c=>e.append(c));return e}
+let items=[],db=null,local=false,loaded=false;
+
+document.querySelectorAll(".catsel").forEach(s=>CATS.forEach(c=>s.append(h("option",{value:c,textContent:c}))));
+CATS.forEach(c=>$("#cf").append(h("option",{value:c,textContent:c})));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){["browse","lost","found"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
+["q","ft","cf"].forEach(i=>$("#"+i).oninput=render);
+const today=new Date().toISOString().slice(0,10);document.querySelectorAll("input[type=date]").forEach(d=>{d.value=today;d.max=today});
+
+function render(){
+  const q=$("#q").value.toLowerCase(),ft=$("#ft").value,cf=$("#cf").value;
+  const rows=items.filter(i=>(ft==="all"||i.type===ft)&&(cf==="all"||i.cat===cf)&&(!q||[i.title,i.desc,i.place,i.cat].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.created-a.created);
+  const L=$("#list");L.replaceChildren();
+  $("#empty").classList.toggle("hide",rows.length>0||!loaded);
+  rows.forEach(i=>{
+    const found=i.type==="found";
+    const img=(i.photo&&i.photo.startsWith("data:image/jpeg"))?h("img",{src:i.photo,alt:i.title,loading:"lazy"}):(found?h("div",{class:"ph",textContent:"📦"}):null);
+    const tel=String(i.phone||"").replace(/[^\d+]/g,"");
+    const c=h("div",{class:"contact"},h("a",{href:"tel:"+tel,textContent:"📞 "+i.phone}),
+      h("button",{class:"btn sm ghost",textContent:i.done?"Reopen":(found?"Mark returned":"Mark found"),onclick:()=>toggle(i)}));
+    L.append(h("div",{class:"card"+(i.done?" done":"")},img,h("div",{class:"body"},
+      h("span",{class:"tag "+i.type,textContent:(found?"FOUND":"LOST")+(i.done?(found?" · RETURNED":" · RESOLVED"):"")}),
+      h("h3",{textContent:i.title}),
+      h("div",{class:"meta",textContent:"📍 "+i.place+" · "+i.date}),
+      h("div",{class:"meta",textContent:i.cat}),
+      i.desc?h("div",{textContent:i.desc}):"",
+      h("div",{class:"meta",textContent:(found?"Found by ":"Lost by ")+i.who}),c)));
+  });
+}
+
+function resize(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const m=640,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.7))};
+  im.onerror=()=>rej(new Error("bad image"));im.src=u})}
+$("#photo").onchange=async e=>{const f=e.target.files[0],p=$("#prev");if(!f){p.style.display="none";return}try{p.src=await resize(f);p.style.display="block"}catch(_){p.style.display="none"}};
+
+async function save(rec){
+  rec.created=Date.now();const id="i"+rec.created+Math.random().toString(36).slice(2,6);rec.id=id;
+  if(db){await db.collection("items").doc(id).set(rec)}else{items.push(rec);render()}
+}
+async function toggle(i){
+  if(db){try{await db.collection("items").doc(i.id).update({done:!i.done})}catch(e){alert("You don't have permission to change this post.")}}
+  else{i.done=!i.done;render()}
+}
+function wire(f,type){f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+  const rec={type,title:d.title.trim(),cat:d.cat,date:d.date,place:d.place.trim(),desc:(d.desc||"").trim(),who:d.who.trim(),phone:d.phone.trim(),done:false,photo:""};
+  if(type==="found"&&$("#prev").style.display==="block")rec.photo=$("#prev").src;
+  const b=f.querySelector(".btn");b.disabled=true;
+  try{await save(rec);f.reset();$("#prev").style.display="none";f.querySelectorAll("input[type=date]").forEach(x=>x.value=today);show("browse")}
+  catch(err){alert("Could not post. Please try again.")}b.disabled=false}}
+wire($("#ff"),"found");wire($("#fl"),"lost");
+
+function banner(t){const b=$("#banner");b.textContent=t;b.classList.toggle("hide",!t)}
+(async()=>{
+  render();
+  try{db=await (window.claude&&claude.use("db"))}catch(_){db=null}
+  if(!db){local=true;loaded=true;banner("Sign in to claude.ai to share posts with other students. Posts you add here are only visible on this screen.");render();return}
+  const t=setTimeout(()=>{if(!loaded){loaded=true;banner("Loading is taking longer than usual.");render()}},10000);
+  db.collection("items").onSnapshot(s=>{clearTimeout(t);loaded=true;banner("");items=s.docs.map(d=>d.data());render()},e=>{clearTimeout(t);loaded=true;banner("Could not load posts right now.");render()});
+})();
+</script>
+</body>
+</html>
